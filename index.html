@@ -1228,11 +1228,11 @@ window.__zeroLab={ALL,countAt,hits,comboAllowed,autoSweet,state};
 /* ---------- presets ---------- */
 const PRESETS=[
  {name:"제로 레몬 스파클링",line:"강한 산미와 탄산의 제로 에이드",best:true,c:{f:"레몬",b:"탄산수",t:"얼음보통",s:50,a:["VC"]}},
- {name:"히비스커스 스파클링",line:"붉은 색, 새콤한 무카페인 에이드",c:{f:"히비스커스",b:"탄산수",t:"얼음많이",s:50,a:["VC"]}},
+ {name:"히비스커스 스파클링",line:"붉은색, 새콤한 무카페인 에이드",c:{f:"히비스커스",b:"탄산수",t:"얼음많이",s:50,a:["VC"]}},
  {name:"캐모마일 허브 에이드",line:"카페인 없는 꽃향 탄산",c:{f:"캐모마일",b:"탄산수",t:"얼음보통",s:50,a:["Th"]}},
  {name:"캐모마일 나이트 티",line:"자기 전 따뜻한 허브티",c:{f:"캐모마일",b:"물",t:"핫",s:50,a:["Th","Mg"]}},
  {name:"얼그레이 오트 라떼",line:"베르가못 향과 오트의 고소함",best:true,c:{f:"얼그레이",b:"오트",t:"핫",s:50,a:["VD"]}},
- {name:"제로 딸기 라떼",line:"딸기 퓨레와 우유의 아이스 라떼",best:true,c:{f:"딸기",b:"저지방",t:"얼음보통",s:50,a:["Pro"]}},
+ {name:"제로 딸기 라떼",line:"딸기 퓌레와 우유의 아이스 라떼",best:true,c:{f:"딸기",b:"저지방",t:"얼음보통",s:50,a:["Pro"]}},
  {name:"제로 카페라떼",line:"시럽 없이 고소한 라떼",c:{f:"고소",b:"저지방",t:"얼음보통",s:50,a:["Th"]}},
  {name:"디카페인 오트 라떼",line:"저녁에도 부담 없는 따뜻한 라떼",c:{f:"디카페인",b:"오트",t:"핫",s:50,a:["Th"]}},
  {name:"핫 레몬 워터",line:"아침 공복에 마시는 레몬수",c:{f:"레몬",b:"물",t:"핫",s:50,a:[]}},
@@ -1874,7 +1874,7 @@ function updateCartDots(){const n=state.cart.reduce((s,i)=>s+i.qty,0);document.q
 let pickup="매장에서 바로";
 function renderCart(){
  const body=$("cartBody");
- if(!state.cart.length){body.innerHTML='<div class="empty cartempty"><b>아직 담은 음료가 없어요</b><span>마음에 드는 음료를 골라 담아보세요</span></div>';$("cartBar").hidden=true;$("cartEmptyBar").hidden=false;return}$("cartEmptyBar").hidden=true;
+ if(!state.cart.length){body.innerHTML='<div class="empty cartempty"><b>아직 담은 음료가 없어요</b><span>마음에 드는 음료를 골라 담아 보세요</span></div>';$("cartBar").hidden=true;$("cartEmptyBar").hidden=false;return}$("cartEmptyBar").hidden=true;
  $("cartBar").hidden=false;
  let total=0,boosts=0;
  body.innerHTML=state.cart.map((it,i)=>{const p=priceOf(it.c)*it.qty;total+=p;boosts+=PRICE.boost*it.c.a.length*it.qty;
@@ -2012,7 +2012,7 @@ const ZEO_TPLS=[
  {kind:"zeo",tpl:"citrus",id:"z-citrus",name:"CITRUS POP",ko:"시트러스 팝"},
  {kind:"zeo",tpl:"cloud",id:"z-cloud",name:"MILK CLOUD",ko:"밀크 클라우드"},
  {kind:"zeo",tpl:"night",id:"z-night",name:"NIGHT TEA",ko:"나이트 티"},
- {kind:"zeo",tpl:"summer",id:"z-summer",name:"ZEO SUMMER",ko:"제오 썸머"}];
+ {kind:"zeo",tpl:"summer",id:"z-summer",name:"ZEO SUMMER",ko:"제로 썸머"}];
 const ZEO_STYLE={citrus:{bg:"#d4f25a",fg:"#16231a",z:"#16231a"},cloud:{bg:"#f6f1e6",fg:"#16231a",z:"#16231a"},night:{bg:"#173d2c",fg:"#e8f6c4",z:"#c9f24e"},summer:{bg:"#c9b5f5",fg:"#16231a",z:"#d4f25a"}};
 const LBL_BG=["#d4f25a","#c9b5f5","#ff7ab6","#ffc9b8","#ff9a3c","#ffe27a","#bfe6ff","#4f6bff","#f6f1e6","#ffffff","#173d2c","#16231a"];
 const LBL_FONTS=[["basic","기본"],["hand","손글씨"],["bold","굵게"]];
