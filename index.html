@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MY ZERO LAB"><meta name="theme-color" content="#f3eefb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MY ZERO LAB"><meta name="theme-color" content="#f3eefb"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <title>MY ZERO LAB 앱 주문</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1015,11 +1015,11 @@ table.mini td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:7
   <!-- AI / KEYWORD -->
   <section class="screen depth off-right has-top" id="s-ai" aria-label="말로 주문">
     <div class="statusbar"></div>
-    <div class="appbar"><div class="lead"><button class="iconbtn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="pill">말로 주문</h1></div><button class="iconbtn" data-go="cart" aria-label="장바구니"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cartdot" data-cartcount hidden>0</span></button></div>
+    <div class="appbar"><div class="lead"><button class="iconbtn" data-back aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 class="pill">말로 주문</h1></div><div class="trail"><button class="iconbtn" id="aiNew" aria-label="처음 추천 다시 보기"><svg viewBox="0 0 24 24"><path d="M12 3c.5 4.3 3.7 7.5 8 8-4.3.5-7.5 3.7-8 8-.5-4.3-3.7-7.5-8-8 4.3-.5 7.5-3.7 8-8z"/></svg></button><button class="iconbtn" data-go="cart" aria-label="장바구니"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="cartdot" data-cartcount hidden>0</span></button></div></div>
     <div class="scroll" id="chatScroll"><div class="chat" id="chat"></div></div>
     <div class="composer">
       <div class="chips" id="aiChips"></div>
-      <form id="aiForm" class="gbox"><input id="aiText" placeholder="어떤 음료가 당기세요?" autocomplete="off" aria-label="원하는 음료 설명"><div class="gtools"><button type="button" class="gbtn" id="aiMic" aria-label="말로 입력"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="sendbtn" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+      <form id="aiForm" class="gbox cap"><input id="aiText" placeholder="어떤 음료가 당기세요?" autocomplete="off" aria-label="원하는 음료 설명"><div class="gtools"><button type="button" class="gbtn" id="aiMic" aria-label="말로 입력"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="sendbtn" id="aiSend" aria-label="보내기" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
     </div>
   </section>
 
@@ -1834,20 +1834,22 @@ function aiGreet(){
 function renderAiChips(){
  $("aiChips").innerHTML=KEYWORDS.map(k=>'<button class="chip" type="button" aria-pressed="'+state.aiKw.has(k.id)+'" data-kw="'+k.id+'">'+k.id+'</button>').join("");
  $("aiChips").querySelectorAll("[data-kw]").forEach(b=>b.onclick=()=>{const k=b.dataset.kw;state.aiKw.has(k)?state.aiKw.delete(k):state.aiKw.add(k);renderAiChips();
-  if(state.aiKw.size){bubble("me",[...state.aiKw].join(" · "));recommend([...state.aiKw])}});
+  $("aiText").value=KEYWORDS.filter(x=>state.aiKw.has(x.id)).map(x=>x.id).join(", ");aiSync()});
 }
 function recommend(kwIds){
  const ks=KEYWORDS.filter(k=>kwIds.includes(k.id));
  const pool=[];
- for(const c of ALL){if(!comboAllowed(c,3))continue;let s=0;ks.forEach(k=>{if(k.match(c))s++});if(s)pool.push({c,s})}
+ for(const lv of [3,2]){for(const c of ALL){if(!comboAllowed(c,lv))continue;let s=0;ks.forEach(k=>{if(k.match(c))s++});if(s||!ks.length)pool.push({c,s})}if(pool.length)break}
  const top=pool.reduce((m,x)=>Math.max(m,x.s),0);
  const best=pool.filter(x=>x.s===top).map(x=>x.c).sort((x,y)=>(x.a.length-y.a.length)||(Math.abs(x.s-50)-Math.abs(y.s-50)));
  const picks=[];const seen=new Set();
  for(const c of best){if(seen.has(c.f))continue;seen.add(c.f);picks.push(c);if(picks.length===3)break}
  for(const c of best){if(picks.length>=3)break;if(picks.some(x=>drinkName(x)===drinkName(c)))continue;picks.push(c)}
+ const rest=pool.slice().sort((x,y)=>y.s-x.s).map(x=>x.c);
+ for(const c of rest){if(picks.length>=3)break;if(picks.includes(c)||picks.some(x=>drinkName(x)===drinkName(c)))continue;picks.push(c)}
+ for(const c of rest){if(picks.length>=3)break;if(!picks.includes(c))picks.push(c)}
  setTimeout(()=>{
-  if(!picks.length){bubble("bot","말씀하신 조건에 맞는 조합을 찾지 못했어요. 아래 키워드를 눌러 보세요.");return}
-  const head=top<ks.length?"말씀하신 조건을 한 번에 모두 만족하는 조합은 없어서, 가장 많이 맞는 것으로 골랐어요.":"이런 조합은 어때요? 조건에 맞는 "+fmt(best.length)+"개 중 골랐어요.";
+  const head=!ks.length?"딱 맞는 표현은 찾지 못해서, 많이 찾는 조합으로 골랐어요. 아래 키워드를 눌러 더 좁혀 보세요.":top<ks.length?"말씀하신 조건을 한 번에 모두 만족하는 조합은 없어서, 가장 많이 맞는 것으로 골랐어요.":"이런 조합은 어때요? 조건에 맞는 "+fmt(best.length)+"개 중 골랐어요.";
   const d=bubble("bot",head);
   const r=document.createElement("div");r.className="recs";
   picks.forEach(c=>{const b=document.createElement("button");b.className="rec";
@@ -1857,14 +1859,16 @@ function recommend(kwIds){
  },350);
 }
 $("aiMic").onclick=()=>toast("음성 주문은 매장 키오스크에서 먼저 열려요");
+function aiSync(){const on=!!$("aiText").value.trim();$("aiSend").disabled=!on;$("aiForm").classList.toggle("ready",on)}
+$("aiText").addEventListener("input",aiSync);
+$("aiNew").onclick=()=>{$("chat").innerHTML="";state.aiKw=new Set();renderAiChips();$("aiText").value="";aiSync();aiGreet();$("chatScroll").scrollTop=0};
+SYN.push(["운동","피로 회복"],["활력","피로 회복"],["비타민","피로 회복"],["가볍","덜 달게"],["당은 0","덜 달게"],["무가당","덜 달게"],["제로","덜 달게"],["리프레시","상큼"],["상쾌","상큼"],["부드럽","라떼"],["편하","릴랙스"],["진정","릴랙스"],["숙면","자기 전"],["커피 말고","카페인 없이"],["졸려","커피"],["잠 깨","커피"]);
 $("aiForm").addEventListener("submit",e=>{
  e.preventDefault();const v=$("aiText").value.trim();if(!v)return;
- bubble("me",esc(v));$("aiText").value="";
+ bubble("me",esc(v));$("aiText").value="";state.aiKw=new Set();renderAiChips();aiSync();
  const found=new Set();SYN.forEach(([w,k])=>{if(v.includes(w))found.add(k)});
- if(!found.size){setTimeout(()=>bubble("bot","아직 그 표현은 잘 모르겠어요. 아래 키워드 중에서 골라 주세요."),300);return}
- state.aiKw=found;renderAiChips();recommend([...found]);
+ recommend([...found]);
 });
-
 /* ---------- cart & order ---------- */
 function updateCartDots(){const n=state.cart.reduce((s,i)=>s+i.qty,0);document.querySelectorAll("[data-cartcount]").forEach(d=>{d.textContent=n;d.hidden=!n})}
 let pickup="매장에서 바로";
@@ -2829,4 +2833,24 @@ sync();new MutationObserver(sync).observe(document.getElementById('s-custom'),{c
 }
 @media (min-width:521px){#fsBtn .x{display:none}}
 :fullscreen body{background:var(--color-background-page,#efe9f8)}
+
+/* V53 말로 주문 */
+#s-ai .appbar .trail{display:flex;gap:8px}
+#s-ai .gbox.cap{flex-direction:row;align-items:center;gap:6px;border-radius:999px;padding:6px 6px 6px 20px;min-height:60px}
+#s-ai .gbox.cap input{flex:1;min-width:0;height:44px!important}
+#s-ai .gbox.cap .gtools{gap:6px}
+#s-ai .gbox.cap .gbtn{width:44px;height:44px;background:transparent}
+#s-ai .gbox.cap .sendbtn{width:48px;height:48px;transition:background .2s,opacity .2s}
+#s-ai .gbox.cap .sendbtn:disabled{background:#e5e8eb;cursor:default}
+#s-ai .gbox.cap .sendbtn:disabled svg{stroke:#b0b8c1}
+
+/* V53 직접 만들기 세로 스크롤만 */
+.scroll{overflow-x:hidden!important;overscroll-behavior-x:none}
+#s-custom,#s-custom .scroll,#s-custom .wiz-body{touch-action:pan-y;overscroll-behavior-x:none}
+#s-custom .wiz-body{overflow-x:clip}
+
+html,body{overflow-x:hidden;overscroll-behavior-x:none}
+.phone{touch-action:pan-y;overscroll-behavior:none}
+.chips,.hscroll,.ecats,.erow,.lload,.lphotos,.dpick.scrollx,.dcust .dsaved,.mylabels .lrow{touch-action:pan-x pan-y}
+button,a,.row,.chip{touch-action:manipulation}
 </style></body></html>
